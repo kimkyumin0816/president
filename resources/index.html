@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>대통령 나라 다스리기 시뮬레이션</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-orb bg-orb-1" aria-hidden="true"></div>
+  <div class="bg-orb bg-orb-2" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- 상단 헤더 -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="seal-icon" aria-hidden="true">★</div>
+        <div>
+          <span class="brand-kicker">PRESIDENT SIMULATION</span>
+          <h1 class="brand-title">대통령 시뮬레이션</h1>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="btn-ghost btn-sm" id="open-analytics-btn">
+          📊 누적 분석 <span class="badge-count" id="career-count-badge">0</span>
+        </button>
+        <div class="topbar-game-actions" id="topbar-controls" hidden>
+          <button type="button" class="btn-ghost btn-sm" id="toggle-log-btn">
+            결정 기록 <span class="badge-count" id="log-count">0</span>
+          </button>
+          <button type="button" class="btn-ghost btn-sm btn-danger-outline" id="restart-top-btn">
+            새로 시작
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 1. 시작 화면 -->
+    <main id="start-screen" class="screen active">
+      <section class="hero-card">
+        <div class="hero-badge">대통령 취임 안내</div>
+        <h2 class="hero-title">나라의 운명을 가르는 10번의 선택</h2>
+        <p class="hero-subtitle">
+          당신은 이제 이 나라의 대통령입니다. 나라에 어려운 문제가 생길 때마다
+          <strong>세 가지 방법</strong> 중 하나를 골라야 합니다.
+          도중에 <strong>깜짝 보너스</strong>나 <strong>나라 비상 상황</strong>도 갑자기 찾아옵니다.
+          선택하기 전에는 어떤 점수가 오르고 내릴지 미리 알려주지 않으니, 상황을 읽고 직접 판단해 보세요!
+        </p>
+
+        <div class="rules-grid">
+          <div class="rule-card">
+            <div class="rule-icon">⚖️</div>
+            <h3>시작 점수 50점</h3>
+            <p><strong>환경 · 사회 · 경제</strong> 모두 <strong>50점</strong>으로 시작하며, 총 10가지 문제를 해결합니다.</p>
+          </div>
+          <div class="rule-card rule-danger">
+            <div class="rule-icon">🚨</div>
+            <h3>멸망 조건 (20점 이하)</h3>
+            <p>세 점수 중 하나라도 <strong>20점 이하</strong>로 떨어지면 나라가 버티지 못하고 즉시 <strong>멸망</strong>합니다.</p>
+          </div>
+          <div class="rule-card">
+            <div class="rule-icon">📉</div>
+            <h3>완벽한 선택은 없어요</h3>
+            <p>어떤 선택을 하든 환경·사회·경제 중 <strong>최소 하나 이상의 점수는 반드시 깎입니다</strong>.</p>
+          </div>
+          <div class="rule-card rule-gold">
+            <div class="rule-icon">🏛️</div>
+            <h3>끝났을 때 성적 기준</h3>
+            <ul class="rank-mini-list">
+              <li><span class="dot dot-great"></span>모두 <strong>70점 이상</strong>: 위대한 대통령</li>
+              <li><span class="dot dot-good"></span>모두 <strong>60점 이상</strong>: 좋은 대통령</li>
+              <li><span class="dot dot-pass"></span>모두 <strong>50점 이상</strong>: 합격</li>
+              <li><span class="dot dot-fail"></span>하나라도 50점 미만: 불합격</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="start-options start-options-single">
+          <div class="input-group">
+            <label for="president-name">대통령 이름 (선택)</label>
+            <input
+              type="text"
+              id="president-name"
+              maxlength="16"
+              placeholder="예: 홍길동 (비워두면 '대통령')"
+              autocomplete="off"
+            />
+          </div>
+        </div>
+
+        <div class="start-cta">
+          <button type="button" class="btn-primary btn-lg" id="start-game-btn">
+            이야기 시작하기
+          </button>
+        </div>
+
+        <div class="start-career-strip" id="start-career-strip" hidden>
+          <div class="start-career-info">
+            <span class="start-career-title" id="start-career-title">지금까지 대통령 0회 · 전체 평균 0점</span>
+            <span class="start-career-sub" id="start-career-sub"></span>
+          </div>
+          <button type="button" class="btn-ghost btn-sm" id="start-open-analytics-btn">
+            자세한 누적 분석 보기
+          </button>
+        </div>
+
+        <div class="pc-download-strip" id="pc-download-strip">
+          <div class="pc-download-info">
+            <span class="pc-download-title">💻 PC용 실행 파일 &amp; 리소스 패키지</span>
+            <span class="pc-download-sub">압축을 풀고 <strong>대통령시뮬레이션.exe</strong>를 실행하면 바로 플레이할 수 있어요.</span>
+          </div>
+          <a
+            class="btn-ghost btn-sm pc-download-btn"
+            id="pc-download-link"
+            href="dist/대통령시뮬레이션-PC.zip"
+            download="대통령시뮬레이션-PC.zip"
+          >
+            ZIP 다운로드
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <!-- 1.5. 대통령 취임 스토리 화면 -->
+    <main id="story-screen" class="screen">
+      <section class="story-card">
+        <div class="story-top">
+          <span class="story-badge" id="story-chapter">프롤로그 · 1 / 4</span>
+          <button type="button" class="btn-ghost btn-sm" id="skip-story-btn">
+            스토리 건너뛰기
+          </button>
+        </div>
+
+        <div class="story-visual" id="story-visual" aria-hidden="true">🗳️</div>
+        <h2 class="story-title" id="story-title">평범한 시민에서 대통령 후보로</h2>
+        <p class="story-text" id="story-text"></p>
+
+        <div class="story-dots" id="story-dots" aria-hidden="true"></div>
+
+        <div class="story-actions">
+          <button type="button" class="btn-ghost" id="prev-story-btn" hidden>
+            이전
+          </button>
+          <button type="button" class="btn-primary btn-lg" id="next-story-btn">
+            다음 이야기 (Enter)
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- 2. 메인 게임 화면 -->
+    <main id="game-screen" class="screen">
+      <!-- 진행 바 -->
+      <section class="term-bar">
+        <div class="term-meta">
+          <span class="president-tag" id="president-tag">대통령 집무실</span>
+          <span class="turn-indicator" id="turn-indicator">1 / 10 번째 문제</span>
+        </div>
+        <div class="term-progress-track" aria-label="임기 진행률">
+          <div class="term-progress-fill" id="term-progress-fill" style="width: 10%"></div>
+        </div>
+      </section>
+
+      <!-- 3대 점수 카드 -->
+      <section class="stats-grid" aria-label="나라 점수">
+        <article class="stat-card" id="stat-card-environment">
+          <div class="stat-header">
+            <div class="stat-label-wrap">
+              <span class="stat-emoji" aria-hidden="true">🌿</span>
+              <span class="stat-name">환경</span>
+            </div>
+            <div class="stat-score-wrap">
+              <span class="stat-delta" id="delta-environment"></span>
+              <span class="stat-score" id="score-environment">50</span>
+              <span class="stat-max">/100</span>
+            </div>
+          </div>
+          <div class="gauge-wrap">
+            <div class="gauge-danger-zone" title="멸망 위험 구간 (20점 이하)"></div>
+            <div class="gauge-fill gauge-env" id="bar-environment" style="width: 50%"></div>
+            <span class="gauge-tick tick-20" data-label="20"></span>
+            <span class="gauge-tick tick-50" data-label="50"></span>
+            <span class="gauge-tick tick-60" data-label="60"></span>
+            <span class="gauge-tick tick-70" data-label="70"></span>
+          </div>
+          <div class="stat-footer">
+            <span class="stat-status" id="status-environment">안정 (합격권)</span>
+            <span class="stat-hint-collapse">20점 이하 멸망</span>
+          </div>
+        </article>
+
+        <article class="stat-card" id="stat-card-society">
+          <div class="stat-header">
+            <div class="stat-label-wrap">
+              <span class="stat-emoji" aria-hidden="true">🤝</span>
+              <span class="stat-name">사회</span>
+            </div>
+            <div class="stat-score-wrap">
+              <span class="stat-delta" id="delta-society"></span>
+              <span class="stat-score" id="score-society">50</span>
+              <span class="stat-max">/100</span>
+            </div>
+          </div>
+          <div class="gauge-wrap">
+            <div class="gauge-danger-zone" title="멸망 위험 구간 (20점 이하)"></div>
+            <div class="gauge-fill gauge-soc" id="bar-society" style="width: 50%"></div>
+            <span class="gauge-tick tick-20" data-label="20"></span>
+            <span class="gauge-tick tick-50" data-label="50"></span>
+            <span class="gauge-tick tick-60" data-label="60"></span>
+            <span class="gauge-tick tick-70" data-label="70"></span>
+          </div>
+          <div class="stat-footer">
+            <span class="stat-status" id="status-society">안정 (합격권)</span>
+            <span class="stat-hint-collapse">20점 이하 멸망</span>
+          </div>
+        </article>
+
+        <article class="stat-card" id="stat-card-economy">
+          <div class="stat-header">
+            <div class="stat-label-wrap">
+              <span class="stat-emoji" aria-hidden="true">📈</span>
+              <span class="stat-name">경제</span>
+            </div>
+            <div class="stat-score-wrap">
+              <span class="stat-delta" id="delta-economy"></span>
+              <span class="stat-score" id="score-economy">50</span>
+              <span class="stat-max">/100</span>
+            </div>
+          </div>
+          <div class="gauge-wrap">
+            <div class="gauge-danger-zone" title="멸망 위험 구간 (20점 이하)"></div>
+            <div class="gauge-fill gauge-eco" id="bar-economy" style="width: 50%"></div>
+            <span class="gauge-tick tick-20" data-label="20"></span>
+            <span class="gauge-tick tick-50" data-label="50"></span>
+            <span class="gauge-tick tick-60" data-label="60"></span>
+            <span class="gauge-tick tick-70" data-label="70"></span>
+          </div>
+          <div class="stat-footer">
+            <span class="stat-status" id="status-economy">안정 (합격권)</span>
+            <span class="stat-hint-collapse">20점 이하 멸망</span>
+          </div>
+        </article>
+      </section>
+
+      <!-- 상황 및 선택지 영역 -->
+      <section class="situation-card" id="situation-card">
+        <div class="special-event-banner" id="special-event-banner" hidden></div>
+        <div class="situation-top">
+          <span class="category-pill" id="event-category">전기 · 환경</span>
+          <span class="shortcut-tip">키보드 <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> 선택 가능</span>
+        </div>
+        <h2 class="event-headline" id="event-headline">상황 제목</h2>
+        <p class="event-description" id="event-description">상황 설명</p>
+
+        <!-- 선택지 3개 -->
+        <div class="choices-list" id="choices-container"></div>
+
+        <!-- 선택 결과 패널 -->
+        <div class="outcome-panel" id="outcome-panel" hidden>
+          <div class="outcome-badge">선택 결과</div>
+          <h3 class="outcome-choice-title" id="outcome-choice-title"></h3>
+          <p class="outcome-text" id="outcome-text"></p>
+          <div class="outcome-deltas" id="outcome-deltas"></div>
+          <div class="outcome-actions">
+            <button type="button" class="btn-primary" id="next-turn-btn">
+              다음 문제로 (Enter)
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 3. 엔딩 / 최종 평가 화면 -->
+    <main id="end-screen" class="screen">
+      <section class="end-card" id="end-card">
+        <div class="end-seal" id="end-seal">★</div>
+        <div class="end-kicker" id="end-kicker">임기 종료 · 대통령 성적표</div>
+        <h2 class="end-title" id="end-title">위대한 대통령</h2>
+        <p class="end-summary" id="end-summary"></p>
+
+        <div class="end-stats-row">
+          <div class="end-stat-box">
+            <span class="end-stat-label">🌿 환경</span>
+            <strong class="end-stat-val" id="final-environment">50</strong>
+          </div>
+          <div class="end-stat-box">
+            <span class="end-stat-label">🤝 사회</span>
+            <strong class="end-stat-val" id="final-society">50</strong>
+          </div>
+          <div class="end-stat-box">
+            <span class="end-stat-label">📈 경제</span>
+            <strong class="end-stat-val" id="final-economy">50</strong>
+          </div>
+          <div class="end-stat-box end-stat-min">
+            <span class="end-stat-label">가장 낮은 점수</span>
+            <strong class="end-stat-val" id="final-min">50</strong>
+          </div>
+        </div>
+
+        <div class="chart-panel">
+          <div class="chart-header">
+            <h3>시간에 따른 점수 변화</h3>
+            <div class="chart-legend">
+              <span><i class="legend-dot env"></i>환경</span>
+              <span><i class="legend-dot soc"></i>사회</span>
+              <span><i class="legend-dot eco"></i>경제</span>
+              <span><i class="legend-line-danger"></i>멸망선(20)</span>
+            </div>
+          </div>
+          <div class="chart-svg-wrap" id="trend-chart-wrap"></div>
+        </div>
+
+        <div class="end-history-panel">
+          <h3>내가 내린 결정 기록</h3>
+          <div class="end-history-list" id="end-history-list"></div>
+        </div>
+
+        <div class="career-panel" id="end-career-panel"></div>
+
+        <div class="end-actions">
+          <button type="button" class="btn-primary btn-lg" id="play-again-btn">
+            다시 도전하기
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 누적 대통령 분석 모달 -->
+  <div class="modal-backdrop" id="analytics-modal-backdrop" hidden>
+    <section class="analytics-modal" role="dialog" aria-modal="true" aria-labelledby="analytics-modal-title">
+      <div class="drawer-header">
+        <h3 id="analytics-modal-title">📊 역대 대통령 누적 기록 분석</h3>
+        <div class="modal-header-actions">
+          <button type="button" class="btn-ghost btn-sm btn-danger-outline" id="reset-career-btn">
+            기록 초기화
+          </button>
+          <button type="button" class="btn-ghost btn-sm" id="close-analytics-btn">닫기</button>
+        </div>
+      </div>
+      <div class="analytics-modal-body" id="analytics-modal-body"></div>
+    </section>
+  </div>
+
+  <!-- 결정 기록 드로어 -->
+  <div class="drawer-backdrop" id="log-drawer-backdrop" hidden>
+    <aside class="log-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+      <div class="drawer-header">
+        <h3 id="drawer-title">내가 내린 결정 기록</h3>
+        <button type="button" class="btn-ghost btn-sm" id="close-log-btn">닫기</button>
+      </div>
+      <div class="drawer-body" id="drawer-log-list">
+        <p class="empty-log">아직 내린 결정이 없습니다.</p>
+      </div>
+    </aside>
+  </div>
+
+  <script src="scenarios.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
